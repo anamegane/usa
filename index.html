@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>１級兎飼士検定</title>
+  <style>
+    :root {
+      --bg: #faf5ef;
+      --card: #ffffff;
+      --primary: #5c4033;
+      --primary-hover: #463026;
+      --accent: #d9a066;
+      --ok: #2e7d32;
+      --ok-bg: #e8f5e9;
+      --ng: #c62828;
+      --ng-bg: #ffebee;
+      --text: #332924;
+      --muted: #7a6b63;
+      --border: #e5d8cc;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 20px 14px 48px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 720px;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 18px;
+    }
+
+    header h1 {
+      font-size: 1.65rem;
+      color: var(--primary);
+      letter-spacing: 0.04em;
+    }
+
+    header p {
+      font-size: 0.92rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px 22px;
+      box-shadow: 0 6px 20px rgba(92, 64, 51, 0.06);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Start Screen */
+    .start-info {
+      background: #f6efe7;
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin: 16px 0 22px;
+      font-size: 0.95rem;
+    }
+
+    .start-info li {
+      margin-left: 1.2em;
+      margin-bottom: 4px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      padding: 14px 20px;
+      border: none;
+      border-radius: 12px;
+      font-size: 1.05rem;
+      font-weight: bold;
+      cursor: pointer;
+      transition: transform 0.08s ease, background 0.15s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.985);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background: #efe6dc;
+      color: var(--primary);
+    }
+
+    .btn-secondary:hover {
+      background: #e3d6c7;
+    }
+
+    /* Quiz Screen */
+    .status-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.9rem;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .score-pill {
+      background: #f6efe7;
+      color: var(--primary);
+      font-weight: bold;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+    }
+
+    .progress-wrap {
+      width: 100%;
+      height: 8px;
+      background: #efe6dc;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 18px;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      transition: width 0.25s ease;
+    }
+
+    .category-badge {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: bold;
+      color: var(--primary);
+      background: #f6efe7;
+      border: 1px solid var(--border);
+      padding: 2px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    .question-text {
+      font-size: 1.15rem;
+      font-weight: bold;
+      margin-bottom: 20px;
+      min-height: 3.4em;
+    }
+
+    .ox-buttons {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .btn-o, .btn-x {
+      padding: 16px;
+      font-size: 1.8rem;
+      font-weight: bold;
+      border-radius: 14px;
+      border: 2px solid transparent;
+      cursor: pointer;
+      transition: transform 0.08s ease, opacity 0.15s ease, background 0.15s ease;
+    }
+
+    .btn-o {
+      background: var(--ok-bg);
+      color: var(--ok);
+      border-color: #b7dfc0;
+    }
+
+    .btn-o:hover:not(:disabled) {
+      background: #d7eedc;
+    }
+
+    .btn-x {
+      background: var(--ng-bg);
+      color: var(--ng);
+      border-color: #f2bcbc;
+    }
+
+    .btn-x:hover:not(:disabled) {
+      background: #fad8d8;
+    }
+
+    .btn-o:disabled, .btn-x:disabled {
+      cursor: default;
+      opacity: 0.65;
+    }
+
+    .feedback {
+      margin-top: 18px;
+      padding: 16px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+
+    .feedback.correct {
+      background: var(--ok-bg);
+      border-color: #b7dfc0;
+    }
+
+    .feedback.incorrect {
+      background: var(--ng-bg);
+      border-color: #f2bcbc;
+    }
+
+    .feedback-title {
+      font-size: 1.1rem;
+      font-weight: bold;
+      margin-bottom: 6px;
+    }
+
+    .feedback.correct .feedback-title {
+      color: var(--ok);
+    }
+
+    .feedback.incorrect .feedback-title {
+      color: var(--ng);
+    }
+
+    .feedback-exp {
+      font-size: 0.94rem;
+      margin-bottom: 14px;
+    }
+
+    /* Result Screen */
+    .result-score {
+      text-align: center;
+      padding: 10px 0 18px;
+    }
+
+    .result-score .big {
+      font-size: 2.5rem;
+      font-weight: bold;
+      color: var(--primary);
+    }
+
+    .judge-badge {
+      display: inline-block;
+      margin-top: 8px;
+      padding: 6px 18px;
+      border-radius: 999px;
+      font-weight: bold;
+      font-size: 1.05rem;
+    }
+
+    .judge-pass {
+      background: var(--ok-bg);
+      color: var(--ok);
+    }
+
+    .judge-fail {
+      background: var(--ng-bg);
+      color: var(--ng);
+    }
+
+    .result-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin: 14px 0 20px;
+    }
+
+    .filter-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .tab-btn {
+      flex: 1;
+      padding: 8px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--muted);
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .review-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+      background: #fffdfa;
+    }
+
+    .review-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      margin-bottom: 4px;
+      font-weight: bold;
+    }
+
+    .mark-ok { color: var(--ok); }
+    .mark-ng { color: var(--ng); }
+
+    .review-q {
+      font-weight: bold;
+      font-size: 0.95rem;
+      margin-bottom: 6px;
+    }
+
+    .review-exp {
+      font-size: 0.86rem;
+      color: #4f433d;
+    }
+
+    .copy-msg {
+      text-align: center;
+      font-size: 0.85rem;
+      color: var(--ok);
+      margin-top: -12px;
+      margin-bottom: 12px;
+      height: 1.2em;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>１級兎飼士検定</h1>
+      <p>うさぎの生態・食事・健康・飼育環境 ○×クイズ（全30問）</p>
+    </header>
+
+    <!-- スタート画面 -->
+    <section id="start-screen" class="card">
+      <h2 style="font-size:1.2rem; color:var(--primary);">検定ルール</h2>
+      <ul class="start-info">
+        <li>出題数：<strong>全30問</strong>（①〜㉚の順番通りに出題）</li>
+        <li>合格基準：<strong>27問以上正解（90%以上）</strong></li>
+        <li>回答ごとに正解と詳しい解説が表示されます</li>
+      </ul>
+      <button id="start-btn" class="btn btn-primary">検定をはじめる</button>
+    </section>
+
+    <!-- クイズ画面 -->
+    <section id="quiz-screen" class="card hidden">
+      <div class="status-bar">
+        <span id="q-counter">第 1 / 30 問</span>
+        <span id="score-counter" class="score-pill">現在の正解数：0問</span>
+      </div>
+      <div class="progress-wrap">
+        <div id="progress-bar" class="progress-bar"></div>
+      </div>
+
+      <span id="q-category" class="category-badge">カテゴリ</span>
+      <div id="q-text" class="question-text"></div>
+
+      <div class="ox-buttons">
+        <button id="btn-o" class="btn-o" type="button">○</button>
+        <button id="btn-x" class="btn-x" type="button">×</button>
+      </div>
+
+      <div id="feedback" class="feedback hidden">
+        <div id="feedback-title" class="feedback-title"></div>
+        <div id="feedback-exp" class="feedback-exp"></div>
+        <button id="next-btn" class="btn btn-primary" type="button">次の問題へ</button>
+      </div>
+    </section>
+
+    <!-- 結果画面 -->
+    <section id="result-screen" class="card hidden">
+      <div class="result-score">
+        <div>最終スコア</div>
+        <div id="final-score" class="big">0 / 30</div>
+        <div id="final-rate" style="color:var(--muted); font-size:0.95rem;">正答率 0%</div>
+        <div id="judge-badge" class="judge-badge"></div>
+      </div>
+
+      <div class="result-actions">
+        <button id="copy-btn" class="btn btn-secondary" type="button">結果をコピー</button>
+        <button id="retry-btn" class="btn btn-primary" type="button">もう一度挑戦</button>
+      </div>
+      <div id="copy-msg" class="copy-msg"></div>
+
+      <div class="filter-tabs">
+        <button id="tab-all" class="tab-btn active" type="button">全問を見る</button>
+        <button id="tab-wrong" class="tab-btn" type="button">間違えた問題のみ</button>
+      </div>
+
+      <div id="review-list"></div>
+    </section>
+  </div>
+
+  <script>
+    const QUESTIONS = [
+      {
+        category: "食事・栄養",
+        question: "うさぎの主食はペレットであり、牧草はおやつとして少量与えるのが基本である。",
+        answer: "×",
+        explanation: "うさぎの主食は牧草（チモシーなど）で、24時間いつでも食べられる状態にしておく必要があります。ペレットは栄養バランスを整えるための「副食」として適量を毎日与えます。"
+      },
+      {
+        category: "生態・身体",
+        question: "うさぎの歯は前歯（切歯）だけでなく、奥歯（臼歯）も含めて生涯伸び続ける。",
+        answer: "○",
+        explanation: "うさぎの歯はすべて「常生歯（じょうせいし）」と呼ばれ、生涯伸び続けます。牧草をしっかり噛んですり減らさないと不正咬合（ふせいこうごう）の原因になります。"
+      },
+      {
+        category: "食事・栄養",
+        question: "うさぎは胃腸の働きを保つため、常に何かを食べている状態が望ましく、半日以上何も食べない場合は注意が必要である。",
+        answer: "○",
+        explanation: "うさぎの消化管は食べ物が入り続けることで動く仕組みのため、半日〜1日食べない・排泄がない場合は「消化管うっ滞」の恐れがあり、早急な動物病院の受診が必要です。"
+      },
+      {
+        category: "生態・身体",
+        question: "うさぎは猫のように、飲み込んだ毛玉を口から吐き出すことができる。",
+        answer: "×",
+        explanation: "うさぎは身体の構造上、一度飲み込んだものを嘔吐（吐き戻し）することができません。そのため、換毛期などのこまめなブラッシングが毛球症予防に不可欠です。"
+      },
+      {
+        category: "生態・行動",
+        question: "うさぎが自分の柔らかいウンチ（盲腸便）を食べる行動は、病気のサインであるためやめさせるべきである。",
+        answer: "×",
+        explanation: "盲腸便（もうちょうべん）を食べる「食糞」は、ビタミンB群やタンパク質などの重要な栄養素を吸収するための正常で健康な生理現象です。"
+      },
+      {
+        category: "食事・栄養",
+        question: "うさぎにネギ類（タマネギ・長ネギ・ニラなど）やチョコレートを与えることは、中毒を起こすため絶対に避けるべきである。",
+        answer: "○",
+        explanation: "ネギ類は赤血球を破壊する溶血性貧血、チョコレートはテオブロミン中毒を引き起こし、最悪の場合命に関わるため絶対に与えてはいけません。"
+      },
+      {
+        category: "生態・行動",
+        question: "うさぎが後ろ足で地面を強く「ダン！」と踏み鳴らす行動（スタンピング／足ダン）は、楽しい・嬉しいというサインである。",
+        answer: "×",
+        explanation: "足ダンは、恐怖・警戒・不満・怒りなどを周囲に伝えるサインです。何かに驚いたときや要求が通らないときに見られる行動なので、原因を取り除いて落ち着かせてあげましょう。"
+      },
+      {
+        category: "生態・身体",
+        question: "うさぎの鳴き声は犬や猫に比べて非常に小さく、基本的にはあまり鳴かない動物である。",
+        answer: "○",
+        explanation: "うさぎには声帯がないため基本的に大きな声では鳴きませんが、喉を鳴らす（歯ぎしり）、ブーブー（不満・警戒）、キーッ（極度の恐怖・痛み）などの音を発します。"
+      },
+      {
+        category: "健康・ケア",
+        question: "うさぎは年に数回「換毛期（かんもうき）」があり、この時期は大量の毛が抜け替わるためブラッシングの頻度を増やす必要がある。",
+        answer: "○",
+        explanation: "季節の変わり目などに全身の毛が生え替わる換毛期があります。放置すると大量の毛を飲み込んで胃腸トラブルの原因になるため、毎日こまめにブラッシングをしてあげます。"
+      },
+      {
+        category: "飼育環境・安全",
+        question: "うさぎは電気コードをかじる習性があるため、へやんぽの際にはコードカバーや柵で保護する必要がある。",
+        answer: "○",
+        explanation: "うさぎの歯は伸び続けるため、硬いものや細いものをかじる習性があります。電気コードをかじると感電・やけど・火災の原因になるため、必ず届かないように対策します。"
+      },
+      {
+        category: "健康・ケア",
+        question: "うさぎは体臭がほとんどなくきれい好きだが、シャンプーやお風呂はストレスや低体温の原因になるため基本的に不要である。",
+        answer: "○",
+        explanation: "うさぎは自分で丁寧に毛づくろいを行うため、全身を水洗いする必要はありません。お尻がひどく汚れた場合など、獣医師の指示がある場合を除きお風呂は避けます。"
+      },
+      {
+        category: "生態・行動",
+        question: "うさぎが飼い主のあごの下を物や人にこすりつける行動（チンニング）は、自分の匂いをつけて縄張りを主張する行動である。",
+        answer: "○",
+        explanation: "うさぎのあごの下には臭腺（におい線）があり、こすりつけることで「これは自分のもの」とマーキング（縄張り主張）を行っています。"
+      },
+      {
+        category: "生態・身体",
+        question: "うさぎの視界は約360度近くあるが、鼻の真下と真後ろにはわずかな死角がある。",
+        answer: "○",
+        explanation: "捕食される側の動物として周囲の敵を早く察知できるよう、両目が顔の側面についており広い視野を持ちますが、立体視や鼻先すぐ下の距離感はやや苦手です。"
+      },
+      {
+        category: "健康・ケア",
+        question: "うさぎは耳が長いため、耳の中は蒸れやすく汚れやすいが、耳掃除は綿棒を奥まで入れて毎日行うのが良い。",
+        answer: "×",
+        explanation: "綿棒を奥まで入れると耳垢を押し込んだり鼓膜を傷つけたりする危険があります。健康な立ち耳の子は基本的に耳掃除は不要で、汚れが気になるときは動物病院に相談します。"
+      },
+      {
+        category: "行動・しつけ",
+        question: "うさぎが飼い主の手にしがみついて離れなくなるのは、飼い主への「懐き」の証であり、受け入れるべきである。",
+        answer: "×",
+        explanation: "うさぎが飼い主の手や腕に強くしがみついて腰を振るような行動は、愛情表現ではなく「マウンティング」と呼ばれる発情行動や、優位性（自分のほうが上であること）をアピールする縄張り・支配行動であることがほとんどです。放置すると噛みつきやストレス、問題行動の悪化につながるため、黙って手を引っ込めるなどして冷静に制止し、受け入れない（やめさせる）ことが大切です。"
+      },
+      {
+        category: "生態・知能",
+        question: "うさぎの知能は人間の1〜2歳児程度と言われる。",
+        answer: "○",
+        explanation: "うさぎの知能は一般的に人間の1〜2歳児程度とされています（犬や猫が2〜3歳児程度と言われるのに対し、やや低いと評されることが多いです）。ただし、飼い主の顔や声を識別する、自分の名前や「おやつ」などの言葉を覚える、決まった場所でトイレをする、簡単な合図（芸）を覚えるなど、十分な学習能力と記憶力を持っています。"
+      },
+      {
+        category: "行動・しつけ",
+        question: "うさぎはトイレの場所を覚えることができない。",
+        answer: "×",
+        explanation: "うさぎはきれい好きで決まった場所に排泄する習性があるため、トイレの場所を覚えることができます。特にオシッコは一箇所で集中して行うことが多く、トイレのしつけがしやすい動物です（ただし、縄張りを主張する目的でウンチをばらまくことはあります）。おしっこのついたティッシュやウンチをトイレに置いておくと、匂いから覚えてもらいやすくなります。"
+      },
+      {
+        category: "飼育の心構え",
+        question: "うさぎは犬や猫のように高い知能を持たないため、高度なコミュニケーションは求めず、飼い主はうさぎの下僕であるという精神性が肝要である。",
+        answer: "○",
+        explanation: "うさぎは「褒められて伸びる」「飼い主に従う」といった犬のような主従関係ではなく、自分のペースで過ごす気まぐれな生き物です。人間が高度な芸や見返りを求めるとストレスの原因になりかねません。お世話（牧草の補充・掃除・健康管理）を淡々とこなし、「撫でさせていただけて光栄です」「おやつを受け取ってくださりありがとうございます」という「下僕（執事）メンタル」で適度な距離感を保つことこそ、うさぎと幸せに暮らす最大の秘訣です。"
+      },
+      {
+        category: "行動・心理",
+        question: "うさぎが突如として横に寝転ぶ仕草は、飼い主への信頼を示す行動であり、むやみに触れようとしてはいけない。",
+        answer: "○",
+        explanation: "うさぎがゴロンと勢いよく横に倒れ込むように寝転ぶ仕草（通称「うさぎの行き倒れ」「バニーフロップ」）は、周囲を安全だと感じ、深くリラックスして飼い主を信頼しているときに見せる行動です。非常に可愛らしいためつい触れたくなりますが、無防備な状態のため驚かせないよう、むやみに触れずそっと見守ってあげるのがマナーです（ただし、呼吸が荒い・ぐったりして反応がない場合は体調不良の恐れがあるため注意が必要です）。"
+      },
+      {
+        category: "健康・身体",
+        question: "うさぎは骨格上、仰向けの姿勢になることは危険であるため、抱っこの際には細心の注意が求められる。",
+        answer: "○",
+        explanation: "うさぎの骨は軽く脆い構造をしており、特に背中や腰の筋肉が強いため、仰向け（腹天）にしてパニックを起こして暴れると、自分の蹴る力で背骨を骨折してしまう危険があります。また、仰向けにされると捕食されたと思い込み、一時的に動かなくなる「擬死（ぎし）」状態（トランス状態）に陥ることがあり、これは極度のストレスや心肺への負担につながるため、抱っこは胸とお尻をしっかり支えた水平な姿勢で行うのが基本です。"
+      },
+      {
+        category: "飼育環境・安全",
+        question: "うさぎは後肢の力が強く、非常に強いジャンプ力を持つため、柵の高さやケージの閉め忘れには注意が必要となる。",
+        answer: "○",
+        explanation: "うさぎは発達した後肢（後ろ足）を持っており、垂直に70cm〜1m近くジャンプできる子もいます。低いサークルや柵だと簡単に飛び越えて脱走し、電気コードをかじる（感電）や誤飲・転落などの事故につながる恐れがあります。そのため、柵は十分な高さ（最低70cm以上、できれば80cm〜1m程度）を確保し、ケージの扉の閉め忘れにも細心の注意が必要です。"
+      },
+      {
+        category: "飼育環境・温度",
+        question: "うさぎは一般的に冬に強く、夏に弱い生き物であり、外気温が25度を超える場合には冷房が必須である。",
+        answer: "○",
+        explanation: "うさぎは汗腺がほとんどなく全身を毛で覆われているため、暑さに非常に弱い生き物です。適温は18〜24度程度とされ、室温や外気温が25度を超えてくると熱中症や食欲不振のリスクが急激に高まるため、夏場は24時間体制でのエアコン（冷房）稼働が必須となります。一方で寒さには比較的強いですが、急激な温度変化や10度を下回るような冷え込みには注意が必要です。"
+      },
+      {
+        category: "食事・栄養",
+        question: "うさぎにタンポポやオオバコの葉を与えることは、生物学上危険であるため、行ってはいけない。",
+        answer: "×",
+        explanation: "タンポポやオオバコの葉は、うさぎが好んで食べる安全な野草（副食・おやつ）であり、市販の乾燥ハーブやおやつとしても販売されています。ただし、公園や道端などに自生しているものを採取して与える場合は、除草剤や農薬が付着しているリスクや、他の動物の排泄物による寄生虫・細菌の危険があるため、注意が必要です（与える場合は市販のものか、農薬のかかっていない安全な場所で採取し、よく洗って乾かしたものにします）。"
+      },
+      {
+        category: "食事・栄養",
+        question: "うさぎに生野菜を与えることは、適切な量を守れば好ましいが、量を与えすぎると下痢などの危険がある。",
+        answer: "○",
+        explanation: "小松菜、チンゲン菜、水菜などの安全な生野菜は、水分補給やビタミン摂取、食事のバリエーションとして適切な量（副食・おやつ程度）であれば与えても構いません。ただし、生野菜は水分が多く食物繊維が牧草より少ないため、与えすぎると腸内環境が乱れて下痢や軟便、食欲不振（うっ滞）の原因になります。また、よく洗って水気を切ってから与え、キャベツやホウレンソウ、ネギ類（中毒の恐れあり）など、種類や量には十分な注意が必要です。"
+      },
+      {
+        category: "食事・栄養",
+        question: "1番狩り牧草は、牧草の固い部分を集めたものであり、若年期のうさぎに好ましいとされる。",
+        answer: "×",
+        explanation: "1番狩り（一番最初に刈り取られる）のチモシーは、茎が太く硬めで高繊維・低カロリー・低タンパク質なのが特徴です。歯の摩耗や胃腸の働きを促すため、大人のうさぎ（成兎）の主食として最適です。一方、成長期（若年期）のうさぎには、栄養価やタンパク質が高いアルファルファ（マメ科の牧草）や、葉が柔らかく食べやすい2番狩り・3番狩りのチモシーを併用・選択することが一般的です。"
+      },
+      {
+        category: "健康・ケア",
+        question: "うさぎの爪は常時伸び続けているため、定期的な爪切りが必須である。",
+        answer: "○",
+        explanation: "うさぎの爪は人間と同じように生涯伸び続けますが、室内飼育では自然の地面で削れることがないため、定期的な爪切り（目安は1ヶ月〜1ヶ月半に1回程度）が必須です。爪が伸びすぎると、カーペットやケージの網に引っ掛けて折ったり根元から剥がれたりして大怪我につながるほか、歩き方が不自然になり「ソアホック（足底皮膚炎）」の原因にもなります。血管を切らないよう注意し、難しい場合は動物病院や専門店で切ってもらいましょう。"
+      },
+      {
+        category: "飼育環境・安全",
+        question: "うさぎを部屋に放す際の床材は、フローリングやタイルなどの平滑な素材が求められる。",
+        answer: "×",
+        explanation: "うさぎの足の裏には犬や猫のような「肉球」がなく、ふさふさの毛で覆われているため、フローリングやタイルなどのツルツル滑る床では踏ん張りが効きません。そのまま走ると関節を痛めたり、脱臼・骨折の原因になったりするため、へやんぽ（部屋に放す）の際は、カーペットやジョイントマット、ラグなど滑りにくくクッション性のある床材を敷く必要があります。"
+      },
+      {
+        category: "飼育環境・安全",
+        question: "うさぎを飼育するケージ内は、余計なものを置かず見通しの良い空間とすることが大事である。",
+        answer: "×",
+        explanation: "うさぎは自然界では捕食される側の動物（被捕食者）であり、穴の中で生活する習性（アナウサギ）があるため、周囲から丸見えの空間よりも「隠れ家（ハウスやトンネルなど）」がある方が安心してリラックスできます。ただし、けがや誤飲の原因になる危険なものは避け、トイレ・牧草入れ・給水ボトル・隠れ家を適切に配置して、休める場所と動けるスペースのバランスを取ることが大切です。"
+      },
+      {
+        category: "食事・栄養",
+        question: "牧草を成型したタイプのペレットは、うさぎの常食として適切である。",
+        answer: "×",
+        explanation: "ペレットはうさぎに必要な栄養素がバランスよく配合された総合栄養食であり、毎日の食事に取り入れるべき「副食」です。しかし、牧草を細かく砕いて固めているため、牧草そのものに比べて歯の摩耗効果が低く、咀嚼回数も減ってしまいます。また、カロリーが高めで食べすぎると肥満や胃腸の不調につながるため、1日に「体重の1.5〜3%程度」など適量を守り、あくまで主食（常食）は24時間食べ放題の牧草（チモシーなど）とする必要があります。"
+      },
+      {
+        category: "ボーナスクイズ",
+        question: "うさぎは可愛い。",
+        answer: "○",
+        explanation: "もふもふの被毛、長い耳、ぴょこんと丸いしっぽ、鼻をひくひくさせる仕草、突如として行き倒れるように横に寝転ぶ姿、おやつをもらうときの真剣な眼差し……どこを切り取っても宇宙一可愛い生き物であることは、歴史的かつ生物学的に揺るぎない事実です。飼い主は下僕（執事）として、その可愛さを毎日ありがたく享受し、適切なお世話を捧げましょう。"
+      }
+    ];
+
+    const startScreen = document.getElementById("start-screen");
+    const quizScreen = document.getElementById("quiz-screen");
+    const resultScreen = document.getElementById("result-screen");
+
+    const qCounter = document.getElementById("q-counter");
+    const scoreCounter = document.getElementById("score-counter");
+    const progressBar = document.getElementById("progress-bar");
+    const qCategory = document.getElementById("q-category");
+    const qText = document.getElementById("q-text");
+    const btnO = document.getElementById("btn-o");
+    const btnX = document.getElementById("btn-x");
+    const feedback = document.getElementById("feedback");
+    const feedbackTitle = document.getElementById("feedback-title");
+    const feedbackExp = document.getElementById("feedback-exp");
+    const nextBtn = document.getElementById("next-btn");
+
+    const finalScore = document.getElementById("final-score");
+    const finalRate = document.getElementById("final-rate");
+    const judgeBadge = document.getElementById("judge-badge");
+    const reviewList = document.getElementById("review-list");
+    const tabAll = document.getElementById("tab-all");
+    const tabWrong = document.getElementById("tab-wrong");
+    const copyMsg = document.getElementById("copy-msg");
+
+    let currentIndex = 0;
+    let score = 0;
+    let history = [];
+
+    function startQuiz() {
+      currentIndex = 0;
+      score = 0;
+      history = [];
+      startScreen.classList.add("hidden");
+      resultScreen.classList.add("hidden");
+      quizScreen.classList.remove("hidden");
+      renderQuestion();
+    }
+
+    function renderQuestion() {
+      const q = QUESTIONS[currentIndex];
+      qCounter.textContent = `第 ${currentIndex + 1} / ${QUESTIONS.length} 問`;
+      scoreCounter.textContent = `現在の正解数：${score}問`;
+      progressBar.style.width = `${(currentIndex / QUESTIONS.length) * 100}%`;
+      qCategory.textContent = q.category;
+      qText.textContent = q.question;
+
+      btnO.disabled = false;
+      btnX.disabled = false;
+      feedback.classList.add("hidden");
+      feedback.classList.remove("correct", "incorrect");
+      nextBtn.textContent = currentIndex === QUESTIONS.length - 1 ? "結果を見る" : "次の問題へ";
+    }
+
+    function handleAnswer(choice) {
+      const q = QUESTIONS[currentIndex];
+      const isCorrect = choice === q.answer;
+      if (isCorrect) score++;
+
+      history.push({
+        index: currentIndex + 1,
+        category: q.category,
+        question: q.question,
+        correctAnswer: q.answer,
+        userAnswer: choice,
+        isCorrect,
+        explanation: q.explanation
+      });
+
+      btnO.disabled = true;
+      btnX.disabled = true;
+      scoreCounter.textContent = `現在の正解数：${score}問`;
+      progressBar.style.width = `${((currentIndex + 1) / QUESTIONS.length) * 100}%`;
+
+      feedback.classList.remove("hidden");
+      feedback.classList.add(isCorrect ? "correct" : "incorrect");
+      feedbackTitle.textContent = isCorrect
+        ? `正解！（答え：${q.answer}）`
+        : `不正解…（正解：${q.answer}）`;
+      feedbackExp.textContent = q.explanation;
+    }
+
+    function showResult() {
+      quizScreen.classList.add("hidden");
+      resultScreen.classList.remove("hidden");
+      copyMsg.textContent = "";
+
+      const total = QUESTIONS.length;
+      const rate = Math.round((score / total) * 100);
+      const passed = score >= 27;
+
+      finalScore.textContent = `${score} / ${total}`;
+      finalRate.textContent = `正答率 ${rate}%（合格ライン：27問以上）`;
+      judgeBadge.textContent = passed ? "🎉 合格！ １級兎飼士認定" : "不合格… もう一度挑戦しよう！";
+      judgeBadge.className = `judge-badge ${passed ? "judge-pass" : "judge-fail"}`;
+
+      tabAll.classList.add("active");
+      tabWrong.classList.remove("active");
+      renderReview(false);
+    }
+
+    function renderReview(wrongOnly) {
+      const items = wrongOnly ? history.filter(h => !h.isCorrect) : history;
+      if (items.length === 0) {
+        reviewList.innerHTML = `<p style="text-align:center; color:var(--muted); padding:16px 0;">間違えた問題はありません！素晴らしい結果です。</p>`;
+        return;
+      }
+      reviewList.innerHTML = items.map(item => `
+        <div class="review-item">
+          <div class="review-head">
+            <span>Q${item.index}［${item.category}］</span>
+            <span class="${item.isCorrect ? "mark-ok" : "mark-ng"}">
+              ${item.isCorrect ? "○ 正解" : `× 不正解（あなた：${item.userAnswer} / 正解：${item.correctAnswer}）`}
+            </span>
+          </div>
+          <div class="review-q">${item.question}</div>
+          <div class="review-exp">${item.explanation}</div>
+        </div>
+      `).join("");
+    }
+
+    document.getElementById("start-btn").addEventListener("click", startQuiz);
+    document.getElementById("retry-btn").addEventListener("click", startQuiz);
+    btnO.addEventListener("click", () => handleAnswer("○"));
+    btnX.addEventListener("click", () => handleAnswer("×"));
+    nextBtn.addEventListener("click", () => {
+      if (currentIndex < QUESTIONS.length - 1) {
+        currentIndex++;
+        renderQuestion();
+      } else {
+        showResult();
+      }
+    });
+
+    tabAll.addEventListener("click", () => {
+      tabAll.classList.add("active");
+      tabWrong.classList.remove("active");
+      renderReview(false);
+    });
+
+    tabWrong.addEventListener("click", () => {
+      tabWrong.classList.add("active");
+      tabAll.classList.remove("active");
+      renderReview(true);
+    });
+
+    document.getElementById("copy-btn").addEventListener("click", async () => {
+      const rate = Math.round((score / QUESTIONS.length) * 100);
+      const status = score >= 27 ? "合格" : "不合格";
+      const text = `【１級兎飼士検定】結果：${score}/${QUESTIONS.length}問正解（${rate}%）→ ${status}！`;
+      try {
+        await navigator.clipboard.writeText(text);
+        copyMsg.textContent = "結果テキストをコピーしました！";
+      } catch {
+        copyMsg.textContent = text;
+      }
+    });
+  </script>
+</body>
+</html>
